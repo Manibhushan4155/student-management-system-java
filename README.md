@@ -27,7 +27,9 @@ If `javac` or `java` is not recognized, install a JDK and make sure its `bin` fo
 
 ## Browser demo
 
-Open `index.html` in a browser. Add, search, edit, and delete records. This browser demo stores records on the current device only; it does not use a shared database. To publish it with GitHub Pages, upload the project files to a GitHub repository, then choose **Settings → Pages → Deploy from a branch → main → /(root)**.
+Open `index.html` in a browser. The enhanced browser demo includes dashboard cards, academic year, GPA, attendance, enrollment status, searchable and filterable records, course insights, confirmation before deleting a record, and CSV export. Existing demo records are upgraded automatically when the new version opens. Records are stored in the current browser on the current device; there is no shared database. The console Java program remains separate and stores its records only while it is running.
+
+To publish the browser demo, push the project to GitHub and enable GitHub Pages from **Settings → Pages → Deploy from a branch → main → /(root)**, or import the repository into Vercel. The hosted page is still a front-end demonstration with browser-local data.
 
 ## Sample console session
 
