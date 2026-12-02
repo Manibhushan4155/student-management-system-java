@@ -17,7 +17,7 @@ module.exports = async function login(req, res) {
     }
 
     const [rows] = await getDb().execute(
-      'SELECT user_id, email, password_salt, password_hash, role, student_id, is_active, session_version FROM users WHERE email = ? LIMIT 1',
+      'SELECT user_id, email, password_salt, password_hash, role, display_name, student_id, is_active, session_version FROM users WHERE email = ? LIMIT 1',
       [email],
     );
     const user = rows[0];
@@ -25,7 +25,6 @@ module.exports = async function login(req, res) {
     if (!user || !valid || !user.is_active || user.role !== role) return sendJson(res, 401, { error: 'The account type, email, or password does not match.' });
 
     setSessionCookie(res, user.user_id, user.session_version);
-    return sendJson(res, 200, { user: { id: user.user_id, email: user.email, role: user.role, studentId: user.student_id } });
+    return sendJson(res, 200, { user: { id: user.user_id, email: user.email, displayName: user.display_name, role: user.role, studentId: user.student_id } });
   } catch (error) { return handleError(res, error); }
 };
-
