@@ -12,7 +12,10 @@ This folder map shows where to make common changes. Keep the main files in their
 - `api/auth/login.js` — checks the selected role, email, and password.
 - `api/auth/me.js` and `api/auth/logout.js` — restore or end a signed-in session.
 - `api/users.js` — Admin creates named Teacher accounts and linked Student accounts.
+- `api/auth/password.js` — signed-in users change their own password after confirming the current password; the database receives only the salted hash.
 - `lib/auth.js` — password hashing, session cookies, and server-side role checks.
+- `vercel.json` — places Vercel Functions in Singapore near the TiDB database; `index.html` stays CDN-served.
+- `lib/db.js` — reuses a MySQL connection pool. The first Admin setup check is cached for each running app instance, and page data requests run in parallel.
 
 ## Student records and marks
 
