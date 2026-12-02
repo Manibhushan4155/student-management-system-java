@@ -1,11 +1,5 @@
--- Starter MySQL schema for the Student Management System academic project.
--- Run this in MySQL Workbench or the MySQL command line.
-
-CREATE DATABASE IF NOT EXISTS student_management_system
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE student_management_system;
+-- Run this script after selecting the target database in MySQL Workbench.
+-- On a hosted MySQL service, select the database created for this project first.
 
 CREATE TABLE IF NOT EXISTS students (
   student_id INT UNSIGNED NOT NULL,
@@ -25,3 +19,50 @@ CREATE TABLE IF NOT EXISTS students (
   INDEX idx_students_status (enrollment_status)
 );
 
+CREATE TABLE IF NOT EXISTS users (
+  user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  email VARCHAR(190) NOT NULL,
+  password_salt CHAR(32) NOT NULL,
+  password_hash CHAR(128) NOT NULL,
+  role ENUM('admin', 'teacher', 'student') NOT NULL,
+  student_id INT UNSIGNED NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  session_version INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id),
+  UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_student (student_id),
+  CONSTRAINT fk_users_student FOREIGN KEY (student_id)
+    REFERENCES students(student_id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS subjects (
+  subject_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  subject_name VARCHAR(100) NOT NULL,
+  PRIMARY KEY (subject_id),
+  UNIQUE KEY uq_subject_name (subject_name)
+);
+
+CREATE TABLE IF NOT EXISTS marks (
+  mark_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  student_id INT UNSIGNED NOT NULL,
+  subject_id INT UNSIGNED NOT NULL,
+  assessment_name VARCHAR(100) NOT NULL,
+  semester TINYINT UNSIGNED NOT NULL,
+  marks_obtained DECIMAL(6,2) NOT NULL,
+  max_marks DECIMAL(6,2) NOT NULL,
+  updated_by INT UNSIGNED NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (mark_id),
+  UNIQUE KEY uq_marks_record (student_id, subject_id, assessment_name, semester),
+  CONSTRAINT chk_mark_semester CHECK (semester BETWEEN 1 AND 8),
+  CONSTRAINT chk_mark_max CHECK (max_marks > 0),
+  CONSTRAINT chk_mark_value CHECK (marks_obtained >= 0 AND marks_obtained <= max_marks),
+  CONSTRAINT fk_marks_student FOREIGN KEY (student_id)
+    REFERENCES students(student_id) ON DELETE CASCADE,
+  CONSTRAINT fk_marks_subject FOREIGN KEY (subject_id)
+    REFERENCES subjects(subject_id),
+  CONSTRAINT fk_marks_editor FOREIGN KEY (updated_by)
+    REFERENCES users(user_id) ON DELETE SET NULL,
+  INDEX idx_marks_student (student_id)
+);

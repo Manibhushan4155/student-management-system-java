@@ -2,9 +2,7 @@
 
 A beginner-friendly Java console project that demonstrates encapsulation, inheritance, abstraction, and polymorphism. It can add, list, find, update, and delete student records. No extra libraries are needed.
 
-This repository also includes `index.html`, a small browser demo for sharing online with GitHub Pages. It stores demo records in the browser's local storage and is separate from the Java console program.
-
-The browser demo now has separate Admin, Teacher, and Student panel previews. These panels are for an academic front-end demonstration only: switching panels is not authentication, and the browser demo still stores data on the current device. Use fictional sample data only. A Vercel deployment needs an internet-hosted MySQL database plus a server-side API; the browser must never connect to MySQL directly.
+This repository also includes a Node.js web application for Vercel, with MySQL storage and separate Admin, Teacher, and Student sign-ins. Server-side API checks enforce the roles: Admin creates Teacher and Student accounts, Admin and Teacher manage student details and marks, and each Student can view only the student record linked to their login. The Java console project remains a separate academic example.
 
 ## Folder structure
 
@@ -12,8 +10,17 @@ The browser demo now has separate Admin, Teacher, and Student panel previews. Th
 StudentManagementSystem/
 ├── README.md
 ├── index.html
+├── api/
+│   ├── auth/
+│   ├── marks.js
+│   ├── students.js
+│   └── users.js
 ├── database/
+│   ├── create-local-database.sql
 │   └── schema.sql
+├── lib/
+├── package.json
+├── server.js
 └── src/
     └── StudentManagementSystem.java
 ```
@@ -29,11 +36,43 @@ java -cp out StudentManagementSystem
 
 If `javac` or `java` is not recognized, install a JDK and make sure its `bin` folder is on PATH, then open a new terminal.
 
-## Browser demo
+## Run the MySQL web application locally
 
-Open `index.html` in a browser. The enhanced browser demo includes separate Admin, Teacher, and Student panel previews, dashboard cards, academic year, GPA, attendance, enrollment status, searchable and filterable records, course insights, confirmation before deleting a record, and CSV export. Existing demo records are upgraded automatically when the new version opens. Records are stored in the current browser on the current device; the MySQL schema is a starter file and is not connected to the static demo yet. The console Java program remains separate and stores its records only while it is running.
+Install Node.js 20 or newer and MySQL 8.0 or newer.
 
-To publish the browser demo, push the project to GitHub and enable GitHub Pages from **Settings → Pages → Deploy from a branch → main → /(root)**, or import the repository into Vercel. The hosted page is still a front-end demonstration with browser-local data.
+1. In MySQL Workbench, run `database/create-local-database.sql` once to create the local database.
+2. Select `student_management_system` in Workbench, then run `database/schema.sql` to create the student, account, subject, and marks tables.
+3. Copy `.env.example` to `.env`. Fill in the MySQL username and password, and replace `SESSION_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD` with private values. The initial admin password must be at least 12 characters.
+4. From a terminal in this project folder, run:
+
+```text
+npm install
+npm start
+```
+
+5. Open `http://localhost:3000` and sign in with the Admin email and password from `.env`. The first Admin account is created automatically when the app first connects to the database. After it is created, remove `BOOTSTRAP_ADMIN_PASSWORD` from `.env`.
+6. In the Admin panel, add student records first. Then create each Student login and link it to a student record. Create Teacher logins from the same Login accounts page. Share each initial login privately.
+7. Admin and Teacher can add or update student academic details and subject marks. Students can see only their linked profile and marks. Admin can deactivate/reset accounts and remove records.
+
+Passwords are stored as salted hashes. The browser receives an HTTP-only session cookie; role checks happen in the API as well as the interface. Do not put `.env` values in GitHub or send them in chat. This is a college project starter, not a finished system for real school records.
+
+## Deploy on Vercel
+
+Vercel needs an internet-hosted MySQL database; a MySQL server running only on your PC cannot be reached by the deployed site. First create/select a hosted MySQL database and run `database/schema.sql` against it. Then add these keys under the Vercel project's Environment Variables, using the values supplied by the database host and your own private values:
+
+```text
+MYSQL_HOST
+MYSQL_PORT
+MYSQL_USER
+MYSQL_PASSWORD
+MYSQL_DATABASE
+MYSQL_SSL
+SESSION_SECRET
+BOOTSTRAP_ADMIN_EMAIL
+BOOTSTRAP_ADMIN_PASSWORD
+```
+
+Use `MYSQL_SSL=true` when the database host requires TLS. Trigger a new deployment after saving environment variables. Sign in with the Admin credentials to create Teacher and Student accounts. Remove `BOOTSTRAP_ADMIN_PASSWORD` from Vercel after the first Admin account has been created, then redeploy. Never commit real environment values to the public repository.
 
 ## Sample console session
 
@@ -83,4 +122,3 @@ Goodbye!
 ## How the console menu works
 
 Choose a number for an action. Student IDs must be unique and positive. Records are held in an `ArrayList` and reset when the console program exits.
-
