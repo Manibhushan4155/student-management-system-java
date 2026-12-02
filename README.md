@@ -4,12 +4,16 @@ A beginner-friendly Java console project that demonstrates encapsulation, inheri
 
 This repository also includes `index.html`, a small browser demo for sharing online with GitHub Pages. It stores demo records in the browser's local storage and is separate from the Java console program.
 
+The browser demo now has separate Admin, Teacher, and Student panel previews. These panels are for an academic front-end demonstration only: switching panels is not authentication, and the browser demo still stores data on the current device. Use fictional sample data only. A Vercel deployment needs an internet-hosted MySQL database plus a server-side API; the browser must never connect to MySQL directly.
+
 ## Folder structure
 
 ```text
 StudentManagementSystem/
 ├── README.md
 ├── index.html
+├── database/
+│   └── schema.sql
 └── src/
     └── StudentManagementSystem.java
 ```
@@ -27,7 +31,7 @@ If `javac` or `java` is not recognized, install a JDK and make sure its `bin` fo
 
 ## Browser demo
 
-Open `index.html` in a browser. The enhanced browser demo includes dashboard cards, academic year, GPA, attendance, enrollment status, searchable and filterable records, course insights, confirmation before deleting a record, and CSV export. Existing demo records are upgraded automatically when the new version opens. Records are stored in the current browser on the current device; there is no shared database. The console Java program remains separate and stores its records only while it is running.
+Open `index.html` in a browser. The enhanced browser demo includes separate Admin, Teacher, and Student panel previews, dashboard cards, academic year, GPA, attendance, enrollment status, searchable and filterable records, course insights, confirmation before deleting a record, and CSV export. Existing demo records are upgraded automatically when the new version opens. Records are stored in the current browser on the current device; the MySQL schema is a starter file and is not connected to the static demo yet. The console Java program remains separate and stores its records only while it is running.
 
 To publish the browser demo, push the project to GitHub and enable GitHub Pages from **Settings → Pages → Deploy from a branch → main → /(root)**, or import the repository into Vercel. The hosted page is still a front-end demonstration with browser-local data.
 
