@@ -2,7 +2,7 @@
 
 A beginner-friendly Java console project that demonstrates encapsulation, inheritance, abstraction, and polymorphism. It can add, list, find, update, and delete student records. No extra libraries are needed.
 
-This repository also includes a Node.js web application for Vercel, with MySQL storage and separate Admin, Teacher, and Student sign-ins. Admin creates named Teacher accounts, Student accounts, and student records. Teachers can add marks but cannot create or edit student records. Students can view their linked academic details, marks, and assigned demo fee items. The fee flow is only a classroom simulation with fictional, non-payable placeholders. The Java console project remains a separate academic example.
+This repository also includes a Node.js web application for Vercel, with MySQL storage and separate Admin, Teacher, and Student sign-ins. Admin creates named Teacher accounts, Student accounts, and student records. Teachers can add marks but cannot create or edit student records. Signed-in users can change their own password; the database stores only a salted password hash. Students can view their linked academic details, marks, and assigned demo fee items. The fee flow is only a classroom simulation with fictional, non-payable placeholders. The Java console project remains a separate academic example.
 
 ## Folder structure
 
@@ -26,6 +26,7 @@ StudentManagementSystem/
 ├── lib/
 ├── package.json
 ├── server.js
+├── vercel.json
 └── src/
     └── StudentManagementSystem.java
 ```
@@ -77,7 +78,9 @@ BOOTSTRAP_ADMIN_EMAIL
 BOOTSTRAP_ADMIN_PASSWORD
 ```
 
-Use `MYSQL_SSL=true` when the database host requires TLS. Trigger a new deployment after saving environment variables. Sign in with the Admin credentials to create Teacher and Student accounts. Remove `BOOTSTRAP_ADMIN_PASSWORD` from Vercel after the first Admin account has been created, then redeploy. Never commit real environment values to the public repository.
+Use `MYSQL_SSL=true` when the database host requires TLS. The Vercel Functions run in Singapore (`sin1`) to keep them near the TiDB instance in Singapore; static pages continue to be delivered through Vercel's CDN. Initial page data loads in parallel. Trigger a new deployment after saving environment variables. Sign in with the Admin credentials to create Teacher and Student accounts. Remove `BOOTSTRAP_ADMIN_PASSWORD` from Vercel after the first Admin account has been created, then redeploy. Never commit real environment values to the public repository.
+
+Teacher and Student users can open **Change password**, enter their current password, and save a new password of at least 12 characters. Passwords are salted and hashed before they are stored in MySQL. The current device stays signed in, and older sessions are ended.
 
 ## Update an existing live database
 

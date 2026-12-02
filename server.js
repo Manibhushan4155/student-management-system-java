@@ -7,6 +7,7 @@ const routes = {
   '/api/auth/login': require('./api/auth/login'),
   '/api/auth/logout': require('./api/auth/logout'),
   '/api/auth/me': require('./api/auth/me'),
+  '/api/auth/password': require('./api/auth/password'),
   '/api/users': require('./api/users'),
   '/api/students': require('./api/students'),
   '/api/marks': require('./api/marks'),
