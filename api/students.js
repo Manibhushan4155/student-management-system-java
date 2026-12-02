@@ -5,6 +5,8 @@ const { requireRole } = require('../lib/auth');
 const SELECT_STUDENTS = `SELECT s.student_id, s.full_name, s.course, s.academic_year,
   s.gpa, s.attendance_percent, s.enrollment_status, s.created_at, s.updated_at
   FROM students s`;
+const SELECT_TEACHER_STUDENTS = `SELECT s.student_id, s.full_name, s.course, s.academic_year
+  FROM students s`;
 
 function validOptionalNumber(value, min, max) {
   if (value === '' || value == null) return null;
@@ -39,7 +41,9 @@ module.exports = async function students(req, res) {
     if (req.method === 'GET') {
       const sql = user.role === 'student'
         ? `${SELECT_STUDENTS} WHERE s.student_id = ? ORDER BY s.full_name`
-        : `${SELECT_STUDENTS} ORDER BY s.full_name`;
+        : user.role === 'teacher'
+          ? `${SELECT_TEACHER_STUDENTS} ORDER BY s.full_name`
+          : `${SELECT_STUDENTS} ORDER BY s.full_name`;
       const [rows] = user.role === 'student'
         ? await db.execute(sql, [user.student_id || 0])
         : await db.execute(sql);
@@ -47,7 +51,7 @@ module.exports = async function students(req, res) {
     }
 
     if (req.method === 'POST' || req.method === 'PATCH') {
-      if (!['admin', 'teacher'].includes(user.role)) return sendJson(res, 403, { error: 'Only Admin or Teacher can edit student records.' });
+      if (user.role !== 'admin') return sendJson(res, 403, { error: 'Only Admin can create or edit student records. Teachers can add marks only.' });
       const body = await readBody(req);
       const validated = validateRecord(body);
       if (validated.error) return sendJson(res, 400, { error: validated.error });

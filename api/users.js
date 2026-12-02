@@ -11,7 +11,8 @@ module.exports = async function users(req, res) {
 
     if (req.method === 'GET') {
       const [rows] = await db.execute(
-        `SELECT u.user_id, u.email, u.role, u.student_id, u.is_active, u.created_at,
+        `SELECT u.user_id, u.email, u.role,
+                COALESCE(u.display_name, s.full_name) AS display_name, u.student_id, u.is_active, u.created_at,
                 s.full_name AS student_name
          FROM users u LEFT JOIN students s ON s.student_id = u.student_id
          ORDER BY u.created_at DESC`,
@@ -23,10 +24,12 @@ module.exports = async function users(req, res) {
       const body = await readBody(req);
       const email = String(body.email || '').trim().toLowerCase();
       const role = String(body.role || '');
+      const displayName = String(body.display_name || '').trim();
       const password = typeof body.password === 'string' ? body.password : '';
       const studentId = body.student_id === '' || body.student_id == null ? null : Number(body.student_id);
       if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 190) return sendJson(res, 400, { error: 'Enter a valid email address.' });
       if (!['teacher', 'student'].includes(role)) return sendJson(res, 400, { error: 'Choose Teacher or Student for a new account.' });
+      if (role === 'teacher' && (!displayName || displayName.length > 100)) return sendJson(res, 400, { error: 'Enter the Teacher name (up to 100 characters).' });
       if (password.length < 12 || password.length > 128) return sendJson(res, 400, { error: 'Set a temporary password of 12 to 128 characters.' });
       if (role === 'student' && (!Number.isSafeInteger(studentId) || studentId < 1)) return sendJson(res, 400, { error: 'Choose the student record linked to this login.' });
       if (role === 'teacher' && studentId !== null) return sendJson(res, 400, { error: 'Teacher accounts are not linked to a student record.' });
@@ -37,10 +40,10 @@ module.exports = async function users(req, res) {
       }
       const credentials = await hashPassword(password);
       const [result] = await db.execute(
-        'INSERT INTO users (email, password_salt, password_hash, role, student_id) VALUES (?, ?, ?, ?, ?)',
-        [email, credentials.salt, credentials.hash, role, studentId],
+        'INSERT INTO users (email, display_name, password_salt, password_hash, role, student_id) VALUES (?, ?, ?, ?, ?, ?)',
+        [email, role === 'teacher' ? displayName : null, credentials.salt, credentials.hash, role, studentId],
       );
-      return sendJson(res, 201, { user: { id: result.insertId, email, role, studentId } });
+      return sendJson(res, 201, { user: { id: result.insertId, email, displayName: role === 'teacher' ? displayName : null, role, studentId } });
     }
 
     if (req.method === 'PATCH') {
