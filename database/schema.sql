@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS students (
 CREATE TABLE IF NOT EXISTS users (
   user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   email VARCHAR(190) NOT NULL,
+  display_name VARCHAR(100) NULL,
   password_salt CHAR(32) NOT NULL,
   password_hash CHAR(128) NOT NULL,
   role ENUM('admin', 'teacher', 'student') NOT NULL,
@@ -65,4 +66,22 @@ CREATE TABLE IF NOT EXISTS marks (
   CONSTRAINT fk_marks_editor FOREIGN KEY (updated_by)
     REFERENCES users(user_id) ON DELETE SET NULL,
   INDEX idx_marks_student (student_id)
+);
+
+CREATE TABLE IF NOT EXISTS fee_invoices (
+  fee_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  student_id INT UNSIGNED NOT NULL,
+  fee_title VARCHAR(100) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  due_date DATE NULL,
+  status ENUM('Due', 'Submitted', 'Verified') NOT NULL DEFAULT 'Due',
+  payment_method ENUM('UPI Demo', 'Bank Demo') NULL,
+  reference_note VARCHAR(100) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (fee_id),
+  CONSTRAINT chk_fee_amount CHECK (amount > 0),
+  CONSTRAINT fk_fee_student FOREIGN KEY (student_id)
+    REFERENCES students(student_id) ON DELETE CASCADE,
+  INDEX idx_fee_student_status (student_id, status)
 );
