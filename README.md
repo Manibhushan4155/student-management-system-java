@@ -2,7 +2,7 @@
 
 A beginner-friendly Java console project that demonstrates encapsulation, inheritance, abstraction, and polymorphism. It can add, list, find, update, and delete student records. No extra libraries are needed.
 
-This repository also includes a Node.js web application for Vercel, with MySQL storage and separate Admin, Teacher, and Student sign-ins. Admin creates named Teacher accounts, Student accounts, and student records. Student profiles can include optional date of birth, gender, contact, parent/guardian, address, and admission date details. Teachers can add marks and mark daily attendance, but cannot create or edit student records. Teachers can upload PDF, TXT, DOCX, or PPTX study notes (up to 2 MB); signed-in students can view their own attendance and download shared notes. Signed-in users can change their own password; the database stores only a salted password hash. Students can view their linked academic details, marks, attendance, notes, and assigned demo fee items. Fee submission is only a classroom simulation with fictional, non-payable placeholders. The Java console project remains a separate academic example.
+This repository also includes a Node.js web application for Vercel, with MySQL storage and separate Admin, Teacher, and Student sign-ins. Admin creates named Teacher accounts, Student accounts, and student records. Student profiles can include optional date of birth, gender, contact, parent/guardian, address, and admission date details. Teachers can add marks and mark daily attendance, but cannot create or edit student records. Teacher attendance for today is immediate; older dates wait for Admin approval. Teachers can upload PDF, TXT, DOCX, or PPTX study notes (up to 2 MB); signed-in students can view their own attendance and download shared notes. Signed-in users can change their own password; the database stores only a salted password hash. Students can view their linked academic details, marks in a separate My marks section, approved attendance, notes, and assigned demo fee items. Fee submission is only a classroom simulation with fictional, non-payable placeholders. The Java console project remains a separate academic example.
 
 ## Folder structure
 
@@ -23,7 +23,8 @@ StudentManagementSystem/
 │   ├── schema.sql
 │   └── migrations/
 │       ├── 001_teacher-names-and-fees.sql
-│       └── 002-attendance-notes-student-details.sql
+│       ├── 002-attendance-notes-student-details.sql
+│       └── 003-backdated-attendance-approval.sql
 ├── docs/
 │   └── PROJECT_GUIDE.md
 ├── lib/
@@ -90,6 +91,8 @@ Teacher and Student users can open **Change password**, enter their current pass
 If the database was already created with an earlier version of this project, do not rerun the full schema. In TiDB SQL Editor, select `student_management_system`, then run `database/migrations/001_teacher-names-and-fees.sql` once. This adds the teacher display-name field and fee table while keeping existing records. Apply the migration before deploying the new app version.
 
 To add attendance, study notes, and the extra student profile fields to that existing database, run `database/migrations/002-attendance-notes-student-details.sql` once after migration 001. It creates the attendance and notes tables and adds optional profile columns without removing existing records. Apply it before deploying the version that adds Attendance and Study notes pages. Uploaded study files are limited to 2 MB and stored in MySQL.
+
+For backdated attendance approval, run `database/migrations/003-backdated-attendance-approval.sql` once after migrations 001 and 002. Teacher entries dated today save immediately. Earlier dates remain pending until Admin approves or rejects them; Students see only approved attendance.
 
 ## Where to edit
 
