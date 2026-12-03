@@ -3,6 +3,7 @@ const { sendJson, methodNotAllowed, requireSameOrigin, readBody, handleError } =
 const { requireRole } = require('../lib/auth');
 
 const SELECT_STUDENTS = `SELECT s.student_id, s.full_name, s.course, s.academic_year,
+  s.date_of_birth, s.gender, s.phone, s.guardian_name, s.guardian_phone, s.address, s.admission_date,
   s.gpa, s.attendance_percent, s.enrollment_status, s.created_at, s.updated_at
   FROM students s`;
 const SELECT_TEACHER_STUDENTS = `SELECT s.student_id, s.full_name, s.course, s.academic_year
@@ -22,13 +23,24 @@ function validateRecord(body) {
   const gpa = validOptionalNumber(body.gpa, 0, 10);
   const attendance = validOptionalNumber(body.attendance_percent, 0, 100);
   const status = body.enrollment_status || 'Active';
+  const dateOfBirth = body.date_of_birth || null;
+  const gender = String(body.gender || '').trim() || null;
+  const phone = String(body.phone || '').trim() || null;
+  const guardianName = String(body.guardian_name || '').trim() || null;
+  const guardianPhone = String(body.guardian_phone || '').trim() || null;
+  const address = String(body.address || '').trim() || null;
+  const admissionDate = body.admission_date || null;
   if (!Number.isSafeInteger(id) || id < 1) return { error: 'Student ID must be a positive whole number.' };
   if (!fullName || fullName.length > 100 || !course || course.length > 100) return { error: 'Enter a name and course (up to 100 characters each).' };
   if (!Number.isInteger(academicYear) || academicYear < 1 || academicYear > 4) return { error: 'Academic year must be from 1 to 4.' };
   if (gpa === undefined) return { error: 'GPA must be between 0 and 10.' };
   if (attendance === undefined) return { error: 'Attendance must be between 0 and 100.' };
   if (!['Active', 'Inactive', 'Probation'].includes(status)) return { error: 'Choose a valid enrollment status.' };
-  return { record: { id, fullName, course, academicYear, gpa, attendance, status } };
+  if (gender && gender.length > 30) return { error: 'Gender must be 30 characters or fewer.' };
+  if (phone && phone.length > 30 || guardianPhone && guardianPhone.length > 30) return { error: 'Phone numbers must be 30 characters or fewer.' };
+  if (guardianName && guardianName.length > 100 || address && address.length > 500) return { error: 'Guardian name or address is too long.' };
+  for (const date of [dateOfBirth, admissionDate]) if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Enter dates in a valid format.' };
+  return { record: { id, fullName, course, academicYear, gpa, attendance, status, dateOfBirth, gender, phone, guardianName, guardianPhone, address, admissionDate } };
 }
 
 module.exports = async function students(req, res) {
@@ -58,17 +70,19 @@ module.exports = async function students(req, res) {
       const s = validated.record;
       if (req.method === 'POST') {
         await db.execute(
-          `INSERT INTO students (student_id, full_name, course, academic_year, gpa, attendance_percent, enrollment_status)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [s.id, s.fullName, s.course, s.academicYear, s.gpa, s.attendance, s.status],
+          `INSERT INTO students (student_id, full_name, course, academic_year, gpa, attendance_percent, enrollment_status,
+             date_of_birth, gender, phone, guardian_name, guardian_phone, address, admission_date)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [s.id, s.fullName, s.course, s.academicYear, s.gpa, s.attendance, s.status, s.dateOfBirth, s.gender, s.phone, s.guardianName, s.guardianPhone, s.address, s.admissionDate],
         );
         return sendJson(res, 201, { ok: true, student_id: s.id });
       }
 
       await db.execute(
         `UPDATE students SET full_name = ?, course = ?, academic_year = ?, gpa = ?,
-         attendance_percent = ?, enrollment_status = ? WHERE student_id = ?`,
-        [s.fullName, s.course, s.academicYear, s.gpa, s.attendance, s.status, s.id],
+         attendance_percent = ?, enrollment_status = ?, date_of_birth = ?, gender = ?, phone = ?,
+         guardian_name = ?, guardian_phone = ?, address = ?, admission_date = ? WHERE student_id = ?`,
+        [s.fullName, s.course, s.academicYear, s.gpa, s.attendance, s.status, s.dateOfBirth, s.gender, s.phone, s.guardianName, s.guardianPhone, s.address, s.admissionDate, s.id],
       );
       return sendJson(res, 200, { ok: true });
     }
