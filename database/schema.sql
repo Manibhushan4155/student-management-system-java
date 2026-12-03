@@ -100,11 +100,15 @@ CREATE TABLE IF NOT EXISTS attendance (
   status ENUM('Present', 'Absent', 'Late', 'Excused') NOT NULL,
   note VARCHAR(250) NULL,
   marked_by INT UNSIGNED NULL,
+  approval_status ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Approved',
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (attendance_id),
   UNIQUE KEY uq_attendance_student_date (student_id, attendance_date),
   CONSTRAINT fk_attendance_student FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
   CONSTRAINT fk_attendance_teacher FOREIGN KEY (marked_by) REFERENCES users(user_id) ON DELETE SET NULL,
+  CONSTRAINT fk_attendance_reviewer FOREIGN KEY (reviewed_by) REFERENCES users(user_id) ON DELETE SET NULL,
   INDEX idx_attendance_date (attendance_date)
 );
 
